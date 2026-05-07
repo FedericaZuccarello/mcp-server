@@ -1,0 +1,55 @@
+{
+  "name": "mcp-server",
+  "version": "1.0.0",
+  "description": "TypeScript MCP (stdio) server with LangChain assist + weather/math tools — demo for AI agent integrations",
+  "type": "module",
+  "engines": {
+    "node": ">=20.10.0"
+  },
+  "main": "dist/mcp/index.js",
+  "scripts": {
+    "build": "tsc",
+    "prestart": "npm run build",
+    "start": "node dist/mcp/index.js",
+    "dev": "tsx watch src/mcp/index.ts",
+    "prechat": "npm run build",
+    "chat": "tsx scripts/llm-chat.ts",
+    "premcp:demo-client": "npm run build",
+    "mcp:demo-client": "tsx scripts/mcp-stdio-client-demo.ts",
+    "test": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "langchain",
+    "openai",
+    "typescript",
+    "stdio",
+    "cursor",
+    "ai-agents"
+  ],
+  "author": "Federica Zuccarello",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FedericaZuccarello/mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/FedericaZuccarello/mcp-server/issues"
+  },
+  "homepage": "https://github.com/FedericaZuccarello/mcp-server#readme",
+  "license": "ISC",
+  "dependencies": {
+    "@langchain/mcp-adapters": "^1.1.3",
+    "@langchain/openai": "^1.4.4",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "axios": "^1.7.9",
+    "dotenv": "^17.4.2",
+    "langchain": "^1.3.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.8",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

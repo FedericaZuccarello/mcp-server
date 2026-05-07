@@ -1,0 +1,111 @@
+# MCP server · TypeScript · LangChain
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/node-%E2%89%A520.10-brightgreen?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![License: ISC](https://img.shields.io/badge/license-ISC-blue?style=flat-square)](LICENSE)
+
+Minimal **[Model Context Protocol](https://modelcontextprotocol.io/)** server in **TypeScript** with a **LangChain / OpenAI** assistant behind a single MCP tool (`assist`), plus thin tools for deterministic JSON (`getWeather`, `addNumbers`). Exposes MCP over **stdio** (stdin/stdout JSON-RPC)—not Express/HTTP—for hosts like Cursor, Claude Desktop, or custom clients.
+
+<!--
+[![CI](https://github.com/FedericaZuccarello/actions/workflows/ci.yml/badge.svg)](https://github.com/FedericaZuccarello/actions/workflows/ci.yml)
+-->
+
+## Why this repo
+
+Demonstrates integrating **external LLM tooling** with a **narrow MCP surface**:
+
+- MCP **stdio transport** + **Zod**-typed tool inputs
+- **Server-side** routing: one NL entrypoint (`assist`) runs an internal agent; no extra “routing” tools on the wire
+- **LangChain** `createAgent` with small domain tools (weather via Open-Meteo, math helpers)
+- **TypeScript** strict mode, `tsc` build to `dist/`, demo scripts via `tsx`
+
+## Quick start
+
+```bash
+git clone <your-fork-url>
+cd mcp-server
+nvm use   # optional; reads .nvmrc (Node 20)
+npm install
+cp .env.example .env   # set OPENAI_API_KEY for assist
+npm run build
+npm start              # MCP on stdio (after pre-build)
+```
+
+Try the bundled demos (they build first, then spawn `dist/mcp/index.js`):
+
+```bash
+npm run chat -- "What is the weather in London? One short sentence."
+npm run mcp:demo-client
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Host[MCP host] -->|stdio JSON-RPC| MCP[MCP server]
+  MCP --> assist["tool: assist"]
+  MCP --> getWeather["tool: getWeather"]
+  MCP --> addNumbers["tool: addNumbers"]
+  assist --> Agent[LangChain agent + OpenAI]
+  Agent --> W[Weather tool]
+  Agent --> M[Math tools]
+  getWeather --> API[Open-Meteo / geocoding]
+```
+
+### Design choices
+
+Hosts should send **natural language through `assist`** so prompts, tool boundaries, and model config stay **on your machine**. Structured integrations can call **`getWeather`** or **`addNumbers`** directly when inputs are already known (no NL).
+
+| MCP tool    | Purpose |
+|------------|---------|
+| **`assist`** | Default. `{ message }` → runs the internal LangChain assistant (tools live in-process). |
+| **`getWeather`** | Raw JSON for a known city (Open-Meteo, no API key). |
+| **`addNumbers`** | Raw JSON sum of two numbers. |
+
+`OPENAI_API_KEY` must be visible to the **MCP server process** for **`assist`** (e.g. `.env` loaded from `dotenv`, or env vars in your host’s MCP config—**never commit secrets**).
+
+## Layout
+
+| Path | Role |
+|------|------|
+| `src/mcp/index.ts` | MCP server bootstrap, stdio transport. |
+| `src/mcp/tools/assist.ts` | NL → `runAgent(...)`. |
+| `src/mcp/tools/weather.ts`, `math.ts` | Thin MCP tools. |
+| `src/agents/` | Registry, `run.ts`, LangChain tools, `general` agent definition. |
+| `src/services/` | HTTP/domain helpers (weather, math). |
+| `scripts/llm-chat.ts` | Example host (LangChain + `MultiServerMCPClient`). |
+| `scripts/mcp-stdio-client-demo.ts` | Raw MCP SDK client demo. |
+
+`npm run build` emits **`dist/`** (listed in `.gitignore`).
+
+## Commands
+
+| Script | What it does |
+|--------|--------------|
+| `npm run build` | Compile with `tsc` → **`dist/`**. |
+| `npm test` | Same as **`build`** (CI smoke check). |
+| `npm start` | Build (prestart), then **`node dist/mcp/index.js`**. |
+| `npm run dev` | **`tsx watch src/mcp/index.ts`** — no prior build. |
+| `npm run chat -- "…"` | Build + demo host that should prefer **`assist`**. |
+| `npm run mcp:demo-client` | Build + MCP client demo. Example: `npm run mcp:demo-client -- getWeather '{"city":"London"}'`. |
+
+### Cursor & Inspector
+
+After **`npm run build`**, point the host at **`node /absolute/path/to/dist/mcp/index.js`**.
+
+**[MCP Inspector](https://github.com/modelcontextprotocol/inspector):** `npx -y @modelcontextprotocol/inspector node dist/mcp/index.js` from the repo root. Pass **`assist`** secrets with `-e OPENAI_API_KEY=$OPENAI_API_KEY` where needed.
+
+## Contributing
+
+Issues and PRs welcome. Extend internal agents via `src/agents/` and **`assist.ts`** routing if you split personas.
+
+### Checklist before you promote the repo
+
+- Set **`author`** and (optionally) **`repository`** / **`homepage`** / **`bugs`** in [`package.json`](package.json) so npm and GitHub link correctly.
+- Replace `OWNER/REPO` in the commented CI badge when the remote exists, then uncomment the line.
+- Add a **GitHub profile README** or link this repo from your CV/LinkedIn—recruiters land here first from the link.
+- Set the repo **About** description and topics (e.g. `mcp`, `langchain`, `typescript`, `ai-agents`).
+
+## License
+
+**ISC** — see [`LICENSE`](LICENSE).
