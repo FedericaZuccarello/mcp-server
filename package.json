@@ -4,7 +4,7 @@
   "description": "TypeScript MCP (stdio) server with LangChain assist + weather/math tools — demo for AI agent integrations",
   "type": "module",
   "engines": {
-    "node": ">=20.10.0"
+    "node": "22.22.2"
   },
   "main": "dist/mcp/index.js",
   "scripts": {
