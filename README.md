@@ -88,12 +88,53 @@ Hosts should send **natural language through `assist`** so prompts, tool boundar
 | `npm run dev` | **`tsx watch src/mcp/index.ts`** — no prior build. |
 | `npm run chat -- "…"` | Build + demo host that should prefer **`assist`**. |
 | `npm run mcp:demo-client` | Build + MCP client demo. Example: `npm run mcp:demo-client -- getWeather '{"city":"London"}'`. |
+| `npm run speak -- "…"` | ElevenLabs TTS: generates speech (needs `ELEVENLABS_API_KEY`). Uses **`ffplay`** when on PATH; otherwise opens a temp MP3 in your default player. |
 
 ### Cursor & Inspector
 
 After **`npm run build`**, point the host at **`node /absolute/path/to/dist/mcp/index.js`**.
 
 **[MCP Inspector](https://github.com/modelcontextprotocol/inspector):** `npx -y @modelcontextprotocol/inspector node dist/mcp/index.js` from the repo root. Pass **`assist`** secrets with `-e OPENAI_API_KEY=$OPENAI_API_KEY` where needed.
+
+## FFmpeg and ffplay (optional)
+
+The **`npm run speak`** script can play MP3 in the terminal using **`ffplay`**, which ships with **[FFmpeg](https://ffmpeg.org/)**. If `ffplay` is not on your **PATH**, the script still works by saving a short MP3 under your temp folder and opening it with the OS default app; install FFmpeg when you want in-terminal playback without that fallback.
+
+### Windows
+
+1. **winget** (built into Windows 10/11):
+
+   ```powershell
+   winget install --id Gyan.FFmpeg --source winget --accept-package-agreements --accept-source-agreements
+   ```
+
+2. **Close and reopen** your terminal (or Cursor’s integrated terminal) so the updated **PATH** includes the FFmpeg `bin` directory.
+
+3. Confirm `ffplay` is visible:
+
+   ```powershell
+   ffplay -version
+   ```
+
+If `ffplay` is still not found, add the folder that contains **`ffplay.exe`** manually: **Settings → System → About → Advanced system settings → Environment Variables → Path → Edit → New** (typical install paths look like `C:\ffmpeg\bin` or under `%LOCALAPPDATA%\Microsoft\WinGet\Packages\…`).
+
+**Manual download:** [gyan.dev FFmpeg builds](https://www.gyan.dev/ffmpeg/builds/) (full or essentials build), unzip, then add the `bin` folder to **PATH** as above.
+
+### macOS
+
+```bash
+brew install ffmpeg
+ffplay -version
+```
+
+### Linux (Debian / Ubuntu example)
+
+```bash
+sudo apt update && sudo apt install -y ffmpeg
+ffplay -version
+```
+
+Other distributions: install the **`ffmpeg`** package from your package manager; `ffplay` is included in the same package.
 
 ## Contributing
 
