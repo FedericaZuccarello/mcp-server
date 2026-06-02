@@ -4,7 +4,7 @@
 [![Node.js](https://img.shields.io/badge/node-%E2%89%A520.10-brightgreen?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![License: ISC](https://img.shields.io/badge/license-ISC-blue?style=flat-square)](LICENSE)
 
-Minimal **[Model Context Protocol](https://modelcontextprotocol.io/)** server in **TypeScript** with a **LangChain / OpenAI** assistant behind a single MCP tool (`assist`), plus thin tools for deterministic JSON (`getWeather`, `addNumbers`). Exposes MCP over **stdio** (stdin/stdout JSON-RPC)—not Express/HTTP—for hosts like Cursor, Claude Desktop, or custom clients.
+Minimal **[Model Context Protocol](https://modelcontextprotocol.io/)** server in **TypeScript** with a **LangChain / OpenAI** assistant behind an MCP entrypoint (`assist`), plus thin tools for deterministic JSON (`getWeather`, `addNumbers`) and a TTS helper (`textToSpeech`). Exposes MCP over **stdio** (stdin/stdout JSON-RPC)—not Express/HTTP—for hosts like Cursor, Claude Desktop, or custom clients.
 
 <!--
 [![CI](https://github.com/FedericaZuccarello/actions/workflows/ci.yml/badge.svg)](https://github.com/FedericaZuccarello/actions/workflows/ci.yml)
@@ -35,7 +35,7 @@ Try the bundled demos (they build first, then spawn `dist/mcp/index.js`):
 
 ```bash
 npm run chat -- "What is the weather in London? One short sentence."
-npm run mcp:demo-client
+npm run mcp:demo-client -- assist '{"message":"What is the weather in London? One short sentence."}'
 ```
 
 ## Architecture
@@ -46,6 +46,7 @@ flowchart LR
   MCP --> assist["tool: assist"]
   MCP --> getWeather["tool: getWeather"]
   MCP --> addNumbers["tool: addNumbers"]
+  MCP --> textToSpeech["tool: textToSpeech (optional)"]
   assist --> Agent[LangChain agent + OpenAI]
   Agent --> W[Weather tool]
   Agent --> M[Math tools]
@@ -61,6 +62,7 @@ Hosts should send **natural language through `assist`** so prompts, tool boundar
 | **`assist`** | Default. `{ message }` → runs the internal LangChain assistant (tools live in-process). |
 | **`getWeather`** | Raw JSON for a known city (Open-Meteo, no API key). |
 | **`addNumbers`** | Raw JSON sum of two numbers. |
+| **`textToSpeech`** | Text → MP3 audio (MCP audio + metadata). |
 
 `OPENAI_API_KEY` must be visible to the **MCP server process** for **`assist`** (e.g. `.env` loaded from `dotenv`, or env vars in your host’s MCP config—**never commit secrets**).
 
@@ -80,15 +82,37 @@ Hosts should send **natural language through `assist`** so prompts, tool boundar
 
 ## Commands
 
-| Script | What it does |
+| Script | What it does (demo/testing) |
 |--------|--------------|
 | `npm run build` | Compile with `tsc` → **`dist/`**. |
 | `npm test` | Same as **`build`** (CI smoke check). |
-| `npm start` | Build (prestart), then **`node dist/mcp/index.js`**. |
+| `npm start` | Build (prestart), then **`node dist/mcp/index.js`** (starts the MCP server). |
 | `npm run dev` | **`tsx watch src/mcp/index.ts`** — no prior build. |
-| `npm run chat -- "…"` | Build + demo host that should prefer **`assist`**. |
-| `npm run mcp:demo-client` | Build + MCP client demo. Example: `npm run mcp:demo-client -- getWeather '{"city":"London"}'`. |
-| `npm run speak -- "…"` | ElevenLabs TTS: generates speech (needs `ELEVENLABS_API_KEY`). Uses **`ffplay`** when on PATH; otherwise opens a temp MP3 in your default player. |
+| `npm run chat -- "…"` | Demo host running the **whole agent system** via MCP `assist` (recommended). |
+| `npm run mcp:demo-client` | Demo/testing MCP client. Call tools individually (e.g. `... -- getWeather '{"city":"London"}'`). |
+| `npm run speak -- "…"` | ElevenLabs TTS smoke test (needs `ELEVENLABS_API_KEY`). Uses **`ffplay`** when on PATH; otherwise opens a temp MP3 in your default player. |
+
+### Examples: run everything vs tools only
+
+Run the whole agent system (natural language → `assist` → internal LangChain agent → final text):
+
+```bash
+npm run chat -- "What is the weather in London? How is 34+7?"
+```
+
+Same flow, but calling `assist` explicitly with an object payload:
+
+```bash
+npm run mcp:demo-client -- assist '{"message":"What is the weather in London? How is 34+7?"}'
+```
+
+Testing individual MCP tools (not required for the full agent):
+
+```bash
+npm run mcp:demo-client -- getWeather '{"city":"London"}'
+npm run mcp:demo-client -- addNumbers '{"a":34,"b":7}'
+npm run mcp:demo-client -- textToSpeech '{"text":"Hello from the server"}'
+```
 
 ### Cursor & Inspector
 
