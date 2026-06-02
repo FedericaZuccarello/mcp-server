@@ -17,4 +17,3 @@ export type ToolFailure = {
   isError: true;
   content: TextContent[];
 };
-
