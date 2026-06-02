@@ -73,7 +73,7 @@ async function playViaDefaultApp(buffer: Buffer): Promise<void> {
 async function main(): Promise<void> {
   const text = process.argv.slice(2).join(" ").trim();
   if (!text) {
-    console.error('Usage: npm run speak -- "Text to read aloud"');
+    console.error('Plase, add the text to read aloud as an argument');
     process.exit(1);
   }
 
