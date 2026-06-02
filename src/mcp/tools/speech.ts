@@ -47,12 +47,12 @@ export function registerSpeechTool(server: McpServer): void {
         return {
           content: [
             {
-              type: "audio" as const,
+              type: "audio",
               data: buffer.toString("base64"),
               mimeType,
             },
             {
-              type: "text" as const,
+              type: "text",
               text: JSON.stringify({
                 voiceId: usedVoice,
                 modelId: usedModel,
@@ -67,10 +67,7 @@ export function registerSpeechTool(server: McpServer): void {
         return {
           isError: true,
           content: [
-            {
-              type: "text" as const,
-              text: err instanceof Error ? err.message : String(err),
-            },
+            { type: "text", text: err instanceof Error ? err.message : String(err) },
           ],
         };
       }

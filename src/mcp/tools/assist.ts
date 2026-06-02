@@ -20,7 +20,9 @@ export function registerAssistTool(server: McpServer): void {
       } catch (err) {
         return {
           isError: true,
-          content: [{ type: "text", text: err instanceof Error ? err.message : String(err) }]
+          content: [
+            { type: "text", text: err instanceof Error ? err.message : String(err) }
+          ],
         };
       }
     }

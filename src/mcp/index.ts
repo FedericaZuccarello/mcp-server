@@ -4,7 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { registerTools } from "./register-tools.js";
 
 const server = new McpServer({
-  name: "weather-mcp",
+  name: "assistant-mcp",
   version: "0.1.0"
 });
 

@@ -12,8 +12,15 @@ export function registerMathTool(server: McpServer): void {
         b: z.number().describe("Second number")
       })
     },
-    async ({ a, b }: { a: number; b: number }) => ({
-      content: [{ type: "text", text: JSON.stringify({ sum: addNumbers(a, b) }) }]
-    })
+    async ({ a, b }: { a: number; b: number }) => {
+      try {
+        return { content: [{ type: "text", text: JSON.stringify({ sum: addNumbers(a, b) }) }] };
+      } catch (err) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: err instanceof Error ? err.message : String(err) }],
+        };
+      }
+    }
   );
 }

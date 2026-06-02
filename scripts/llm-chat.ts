@@ -9,14 +9,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "..");
 const mcpServerPath = path.join(projectRoot, "dist", "mcp", "index.js");
 
-function printReply(result: { messages?: { content?: unknown }[] } | undefined): void {
+function getReplyText(result: { messages?: { content?: unknown }[] } | undefined): string {
   const last = result?.messages?.at(-1);
   const content = last?.content;
   if (typeof content === "string") {
-    console.log(content);
-    return;
+    return content;
   }
-  console.log(JSON.stringify(content ?? result, null, 2));
+  return JSON.stringify(content ?? result, null, 2);
 }
 
 async function main(): Promise<void> {
@@ -41,11 +40,13 @@ async function main(): Promise<void> {
   const agent = createAgent({
     model,
     tools,
-    systemPrompt: `You only answer via MCP tools—do not compute arithmetic, guess weather, or use your own facts for tasks the server can handle.
+    systemPrompt: `You are a strict MCP host router.
 
-For any natural-language question (including math, weather, or chit-chat), call the assist tool once with message = the user's full text.
+For every user message, call the assist tool exactly once using message = the user's full text.
+Do not call any other MCP tools directly.
+Do not answer from your own knowledge.
 
-Only call getWeather or addNumbers when the user clearly wants raw structured output (known city for JSON, or exactly two numbers to add with no other reasoning).`
+After the assist tool returns, return that text to the user.`
   });
 
   const question =
@@ -56,7 +57,8 @@ Only call getWeather or addNumbers when the user clearly wants raw structured ou
     messages: [{ role: "user", content: question }]
   });
 
-  printReply(result);
+  const replyText = getReplyText(result);
+  console.log(replyText);
   await client.close();
 }
 

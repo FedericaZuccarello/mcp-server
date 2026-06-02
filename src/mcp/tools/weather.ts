@@ -12,16 +12,21 @@ export function registerWeatherTool(server: McpServer): void {
       })
     },
     async ({ city }: { city: string }) => {
-      const data = await getWeatherForCity(city);
-      if ("error" in data) {
+      try {
+        const data = await getWeatherForCity(city);
+        if ("error" in data) {
+          return {
+            isError: true,
+            content: [{ type: "text", text: JSON.stringify({ error: data.error, city }) }]
+          };
+        }
+        return { content: [{ type: "text", text: JSON.stringify(data) }] };
+      } catch (err) {
         return {
           isError: true,
-          content: [{ type: "text", text: JSON.stringify({ error: "city not found", city }) }]
+          content: [{ type: "text", text: err instanceof Error ? err.message : String(err) }]
         };
       }
-      return {
-        content: [{ type: "text", text: JSON.stringify(data) }]
-      };
     }
   );
 }
